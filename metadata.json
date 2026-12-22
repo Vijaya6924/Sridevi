@@ -1,0 +1,6 @@
+{
+  "name": "Sridevi Tailoring Studio",
+  "description": "Custom ladies' blouse, dress, and girls' frock stitching by Sridevi in Thummapala, Anakapalli. Personal attention, neat stitching, and WhatsApp enquiry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

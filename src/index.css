@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --color-petal-50: #FFF5F8;
+  --color-petal-100: #FCE8EF;
+  --color-petal-200: #F7D6E2;
+  --color-petal-300: #F0BFD1;
+
+  --color-rose-300: #E8A0B5;
+  --color-rose-400: #DC7B9B;
+  --color-rose-500: #C94F7C;
+  --color-rose-600: #B03E68;
+  --color-rose-700: #962E57;
+
+  --color-champagne-200: #F3E4C6;
+  --color-champagne-300: #E8CFA0;
+  --color-champagne-400: #D8B477;
+  --color-champagne-500: #C59B57;
+  --color-champagne-700: #8B652B;
+
+  --color-plum-900: #4A2334;
+  --color-plum-700: #633A4C;
+  --color-plum-600: #7D5366;
+  --color-plum-500: #92677B;
+
+  --color-peacock-teal: #2A8C8D;
+  --color-peacock-deep: #1B5E63;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-petal-50);
+    color: var(--color-plum-900);
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: #FFF5F8;
+    color: #4A2334;
+    background-image:
+      radial-gradient(ellipse 68% 42% at 8% 4%, rgba(252, 232, 239, 0.75) 0%, transparent 70%),
+      radial-gradient(ellipse 55% 38% at 94% 10%, rgba(232, 160, 181, 0.22) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 35% at 50% 96%, rgba(216, 180, 119, 0.12) 0%, transparent 65%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Custom lightweight peacock feather cursor active only on fine-pointer desktop devices */
+@media (hover: hover) and (pointer: fine) {
+  html.has-peacock-cursor,
+  html.has-peacock-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Delicate thin champagne-gold couture separators */
+.stitch-rule {
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    rgba(216, 180, 119, 0.65) 18%,
+    rgba(232, 160, 181, 0.55) 50%,
+    rgba(216, 180, 119, 0.65) 82%,
+    transparent
+  );
+}
+
+.stitch-rule-light {
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    rgba(216, 180, 119, 0.55) 20%,
+    rgba(201, 79, 124, 0.28) 50%,
+    rgba(216, 180, 119, 0.55) 80%,
+    transparent
+  );
+}
+
+/* Translucent blush card helper */
+.boutique-card {
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(216, 180, 119, 0.42);
+  box-shadow: 0 12px 30px -18px rgba(150, 46, 87, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-soft-fade {
+  animation: softFadeIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  html.has-peacock-cursor,
+  html.has-peacock-cursor * {
+    cursor: auto !important;
+  }
+  .animate-soft-fade {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
