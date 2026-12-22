@@ -1,8 +1,13 @@
 import { ArrowRight, Phone } from 'lucide-react';
 import { UPLOADED_LOGO_PATH } from './BrandMark';
 import { HERO_SPECIALTIES, STUDIO_INFO } from '../data/studioData';
+import { useLanguage } from '../i18n/LanguageContext';
+import { HERO_SPECIALTIES_TE } from '../i18n/catalogTranslations';
 
 export function HeroSection() {
+  const { language, t } = useLanguage();
+  const specialties = language === 'te' ? HERO_SPECIALTIES_TE : HERO_SPECIALTIES;
+
   return (
     <section
       id="home"
@@ -24,24 +29,25 @@ export function HeroSection() {
           {/* Left Typographic Column */}
           <div className="lg:col-span-6 flex flex-col justify-center py-2 lg:py-6">
             <p className="text-[13px] tracking-[0.06em] text-[#8B652B] font-medium mb-4">
-              {STUDIO_INFO.name} <span aria-hidden="true" className="mx-1.5 text-[#D8B477]">·</span> Thummapala, Anakapalli
+              {STUDIO_INFO.name} <span aria-hidden="true" className="mx-1.5 text-[#D8B477]">·</span> {t.hero.locationLine}
             </p>
 
-            <h1 className="font-display text-[clamp(2.85rem,5.2vw,4.6rem)] leading-[1.04] font-semibold text-[#C94F7C] text-balance tracking-[-0.015em] max-w-xl">
-              {STUDIO_INFO.tagline}
+            <h1 className="font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.08] font-semibold text-[#C94F7C] text-balance tracking-[-0.015em] max-w-xl">
+              {t.hero.tagline}
             </h1>
 
-            <p className="font-display italic text-2xl sm:text-[1.8rem] text-[#4A2334] mt-4 leading-snug max-w-lg">
-              Bespoke Ladies&rsquo; &amp; Girls&rsquo; Tailoring Crafted with Care.
+            <p className="font-display italic text-xl sm:text-[1.75rem] text-[#4A2334] mt-4 leading-snug max-w-lg">
+              {t.hero.subhead}
             </p>
 
             <p className="text-base text-[#633A4C] leading-relaxed mt-6 max-w-lg">
-              Welcome to{' '}
-              <span className="font-semibold text-[#4A2334]">{STUDIO_INFO.name}</span> —
-              personally run by{' '}
-              <span className="font-semibold text-[#4A2334]">{STUDIO_INFO.owner}</span>,
-              offering thoughtful, custom-fitted stitching exclusively for ladies&rsquo;
-              blouses, dresses, and girls&rsquo; frocks.
+              {t.hero.introPrefix}{' '}
+              <span className="font-semibold text-[#4A2334]">{STUDIO_INFO.name}</span>{' '}
+              {t.hero.introMid}{' '}
+              <span className="font-semibold text-[#4A2334]">
+                {language === 'te' ? 'శ్రీదేవి' : STUDIO_INFO.owner}
+              </span>
+              {t.hero.introSuffix}
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -49,14 +55,14 @@ export function HeroSection() {
                 href="#design-blouse"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-medium bg-[#B53F6A] text-white hover:bg-[#9D325A] transition-colors rounded-full shadow-[0_10px_24px_-10px_rgba(201,79,124,0.55)] border border-[#D8B477]/50 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94F7C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF5F8]"
               >
-                Design Blouse in 3D
+                {t.hero.ctaDesign3D}
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
               <a
                 href="#trending-designs"
                 className="inline-flex items-center justify-center px-7 py-3.5 text-sm font-medium text-[#C94F7C] bg-white/85 border border-[#D8B477]/75 hover:bg-[#FCE8EF] hover:border-[#B53F6A]/60 transition-colors rounded-full shadow-[0_6px_16px_-10px_rgba(150,46,87,0.18)] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94F7C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF5F8]"
               >
-                Trending 2026 Designs
+                {t.hero.ctaTrending}
               </a>
             </div>
 
@@ -69,7 +75,9 @@ export function HeroSection() {
                 {STUDIO_INFO.phoneDisplay}
               </a>
               <span aria-hidden="true" className="hidden sm:inline text-[#D8B477]">·</span>
-              <span>Owner: {STUDIO_INFO.owner}</span>
+              <span>
+                {t.hero.ownerLabel} {language === 'te' ? 'శ్రీదేవి' : STUDIO_INFO.owner}
+              </span>
             </div>
           </div>
 
@@ -81,12 +89,12 @@ export function HeroSection() {
                   src={UPLOADED_LOGO_PATH}
                   width={1536}
                   height={1024}
-                  alt="Sridevi Classy & Stylish Boutique – Tailoring with Elegance"
+                  alt={t.hero.logoAlt}
                   className="block w-full h-auto aspect-[3/2] object-contain rounded-xl"
                 />
               </div>
               <p className="mt-3 text-[11px] text-[#7D5366] text-center">
-                Bespoke custom tailoring for ladies&rsquo; blouses, dresses &amp; girls&rsquo; frocks
+                {t.hero.logoCaption}
               </p>
             </div>
           </div>
@@ -94,7 +102,7 @@ export function HeroSection() {
 
         {/* Full-width specialty strip below split hero */}
         <div className="mt-12 md:mt-16 pt-7 border-t border-[#D8B477]/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
-          {HERO_SPECIALTIES.map((item) => (
+          {specialties.map((item) => (
             <div
               key={item.label}
               className="rounded-xl bg-white/75 backdrop-blur-sm border border-[#E8A0B5]/35 px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(150,46,87,0.22)] space-y-1"

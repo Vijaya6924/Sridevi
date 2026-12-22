@@ -26,8 +26,8 @@
   --color-peacock-teal: #2A8C8D;
   --color-peacock-deep: #1B5E63;
 
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Cormorant Garamond", "Noto Serif Telugu", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Telugu", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -53,6 +53,28 @@
   h3,
   .font-display {
     font-family: var(--font-display);
+  }
+
+  /* Telugu script readability: taller ascenders/descenders need relaxed line-height & zero negative tracking */
+  html[lang="te"] {
+    font-family: "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif;
+  }
+
+  html[lang="te"] h1,
+  html[lang="te"] h2,
+  html[lang="te"] h3,
+  html[lang="te"] .font-display {
+    font-family: "Noto Serif Telugu", "Cormorant Garamond", Georgia, serif;
+    letter-spacing: 0 !important;
+    line-height: 1.32;
+  }
+
+  html[lang="te"] p,
+  html[lang="te"] li,
+  html[lang="te"] label,
+  html[lang="te"] button,
+  html[lang="te"] a {
+    letter-spacing: 0;
   }
 }
 

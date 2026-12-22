@@ -1,4 +1,5 @@
 import type { MeasureGarment } from '../data/measurementData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 function Pin({ x, y, n }: { x: number; y: number; n: string }) {
   return (
@@ -18,13 +19,15 @@ function Pin({ x, y, n }: { x: number; y: number; n: string }) {
 }
 
 export function MeasurementDiagram({ garment }: { garment: MeasureGarment }) {
+  const { t } = useLanguage();
+
   if (garment === 'blouse') {
     return (
       <svg
         viewBox="0 0 260 210"
         className="w-full max-w-[280px] mx-auto"
         role="img"
-        aria-label="Numbered blouse measuring diagram showing bust, under-bust waist, shoulder, length, sleeve length, and arm round"
+        aria-label={t.measurements.diagramAltBlouse}
       >
         {/* Blouse silhouette */}
         <path
@@ -71,7 +74,7 @@ export function MeasurementDiagram({ garment }: { garment: MeasureGarment }) {
         viewBox="0 0 260 250"
         className="w-full max-w-[260px] mx-auto"
         role="img"
-        aria-label="Numbered ladies dress measuring diagram showing bust, waist, hip, shoulder, length, and sleeve"
+        aria-label={t.measurements.diagramAltDress}
       >
         <path
           d="M84 30 L46 60 L60 88 L82 72 L86 112 Q64 172 52 228 Q130 238 208 228 Q196 172 174 112 L178 72 L200 88 L214 60 L176 30 L152 22 Q130 58 108 22 Z"
@@ -109,7 +112,7 @@ export function MeasurementDiagram({ garment }: { garment: MeasureGarment }) {
       viewBox="0 0 260 230"
       className="w-full max-w-[260px] mx-auto"
       role="img"
-      aria-label="Numbered girls frock measuring diagram showing chest, waist, shoulder, bodice length, total frock length, and sleeve length"
+      aria-label={t.measurements.diagramAltFrock}
     >
       {/* Frock silhouette with puff sleeves and pleated flared skirt */}
       <path

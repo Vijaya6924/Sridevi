@@ -15,16 +15,19 @@ import {
 } from '../data/measurementData';
 import { MeasurementDiagram } from './MeasurementDiagram';
 import { buildWhatsAppUrl } from '../data/studioData';
+import { useLanguage } from '../i18n/LanguageContext';
+import {
+  AGE_RANGE_TE,
+  CUSTOM_MEASURE_FIELDS_TE,
+  MEASURE_STEPS_TE,
+  SIZE_TABLE_CAPTIONS_TE,
+  SIZE_TABLE_COLUMNS_TE,
+} from '../i18n/catalogTranslations';
 
 type GuideMode = 'standard' | 'custom';
 
-const GARMENT_TABS: { id: MeasureGarment; label: string }[] = [
-  { id: 'blouse', label: 'Blouse' },
-  { id: 'dress', label: "Ladies' Dress" },
-  { id: 'frock', label: "Girls' Frock" },
-];
-
 export function MeasurementGuideSection() {
+  const { language, t } = useLanguage();
   const [garment, setGarment] = useState<MeasureGarment>('blouse');
   const [mode, setMode] = useState<GuideMode>('standard');
   const [unit, setUnit] = useState<MeasureUnit>('in');
@@ -35,8 +38,14 @@ export function MeasurementGuideSection() {
   const [measureSource, setMeasureSource] = useState<'Body measurements' | 'Sample garment laid flat'>('Body measurements');
   const [values, setValues] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<boolean>(false);
   const [preparedUrl, setPreparedUrl] = useState<string | null>(null);
+
+  const garmentTabs: { id: MeasureGarment; label: string }[] = [
+    { id: 'blouse', label: t.measurements.tabBlouse },
+    { id: 'dress', label: t.measurements.tabDress },
+    { id: 'frock', label: t.measurements.tabFrock },
+  ];
 
   const sizeTable = STANDARD_SIZE_TABLES[garment];
   const steps = MEASURE_STEPS[garment];
@@ -44,21 +53,31 @@ export function MeasurementGuideSection() {
 
   const garmentDisplayName =
     garment === 'blouse'
-      ? 'Ladies Blouse'
+      ? t.measurements.displayBlouse
       : garment === 'dress'
-        ? "Ladies' Dress"
-        : "Girls' Frock";
+        ? t.measurements.displayDress
+        : t.measurements.displayFrock;
+
+  const sourceLabel = (val: 'Body measurements' | 'Sample garment laid flat') =>
+    val === 'Body measurements' ? t.measurements.sourceBody : t.measurements.sourceGarment;
+
+  const fitLabel = (val: 'Snug' | 'Comfortable' | 'Slightly Loose') =>
+    val === 'Snug'
+      ? t.measurements.fitSnug
+      : val === 'Slightly Loose'
+        ? t.measurements.fitSlightlyLoose
+        : t.measurements.fitComfortable;
 
   const handleFieldChange = (key: string, val: string) => {
     setValues((prev) => ({ ...prev, [key]: val }));
-    if (formError) setFormError(null);
+    if (formError) setFormError(false);
     if (preparedUrl) setPreparedUrl(null);
   };
 
   const handleClear = () => {
     setValues({});
     setNotes('');
-    setFormError(null);
+    setFormError(false);
     setPreparedUrl(null);
   };
 
@@ -66,33 +85,28 @@ export function MeasurementGuideSection() {
     event.preventDefault();
     const entered = fields.filter((f) => (values[f.key] ?? '').trim().length > 0);
     if (entered.length === 0) {
-      setFormError('Please enter at least one measurement before sending on WhatsApp.');
+      setFormError(true);
       return;
     }
 
-    const unitLabel = unit === 'in' ? 'inches' : 'cm';
-    const lines = [
-      `Hello Sridevi Garu, here are my custom ${garmentDisplayName} measurements for Sridevi Classy & Stylish Boutique.`,
-      '',
-      `Customer Name: ${customerName.trim() || '(To share on chat)'}`,
-      `Garment: ${garmentDisplayName}`,
-      `Units: ${unitLabel}`,
-      `Measured From: ${measureSource}`,
-      `Fit Preference: ${fitPreference}`,
-      '',
-      'Measurements:',
-      ...entered.map(
-        (field) =>
-          `- ${field.label}: ${values[field.key].trim()} ${unitLabel}`
-      ),
-    ];
+    const unitLabel = unit === 'in' ? t.measurements.unitWordIn : t.measurements.unitWordCm;
+    const msg = t.measurements.whatsappMessage({
+      customerName: customerName.trim(),
+      garment: garmentDisplayName,
+      unitLabel,
+      source: sourceLabel(measureSource),
+      fit: fitLabel(fitPreference),
+      items: entered.map((field) => ({
+        label:
+          language === 'te'
+            ? (CUSTOM_MEASURE_FIELDS_TE[garment][field.key]?.label ?? field.label)
+            : field.label,
+        value: values[field.key].trim(),
+      })),
+      notes: notes.trim(),
+    });
 
-    if (notes.trim()) {
-      lines.push('', `Notes: ${notes.trim()}`);
-    }
-    lines.push('', 'Please confirm if any extra measurement is needed.');
-
-    const url = buildWhatsAppUrl(lines.join('\n'));
+    const url = buildWhatsAppUrl(msg);
     setPreparedUrl(url);
 
     const anchor = document.createElement('a');
@@ -114,14 +128,13 @@ export function MeasurementGuideSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
           <div className="max-w-2xl">
             <p className="text-[13px] tracking-[0.06em] text-[#8B652B] font-medium mb-3">
-              Fit &amp; Sizing Reference
+              {t.measurements.eyebrow}
             </p>
             <h2 className="font-display text-4xl md:text-[2.85rem] leading-[1.1] font-semibold text-[#C94F7C] text-balance">
-              Standard &amp; Custom Measurement Guide
+              {t.measurements.heading}
             </h2>
             <p className="text-sm sm:text-base text-[#633A4C] leading-relaxed mt-3">
-              Check general reference sizes or submit your exact blouse, dress, or
-              girls&rsquo; frock measurements directly to Sridevi on WhatsApp.
+              {t.measurements.description}
             </p>
           </div>
 
@@ -130,7 +143,7 @@ export function MeasurementGuideSection() {
             <div
               className="inline-flex items-center p-1 bg-[#FCE8EF] border border-[#E8C6D3] rounded-xl"
               role="group"
-              aria-label="Measurement units"
+              aria-label={t.measurements.unitsAria}
             >
               <button
                 type="button"
@@ -142,7 +155,7 @@ export function MeasurementGuideSection() {
                     : 'text-[#633A4C] hover:text-[#C94F7C]'
                 }`}
               >
-                Inches (in)
+                {t.measurements.inchesBtn}
               </button>
               <button
                 type="button"
@@ -154,7 +167,7 @@ export function MeasurementGuideSection() {
                     : 'text-[#633A4C] hover:text-[#C94F7C]'
                 }`}
               >
-                Centimetres (cm)
+                {t.measurements.cmBtn}
               </button>
             </div>
           </div>
@@ -165,9 +178,9 @@ export function MeasurementGuideSection() {
           <div
             className="flex flex-wrap items-center gap-1 p-1 bg-[#FCE8EF] border border-[#E8C6D3] rounded-xl self-start"
             role="tablist"
-            aria-label="Select garment type"
+            aria-label={t.measurements.garmentTabAria}
           >
-            {GARMENT_TABS.map((tab) => {
+            {garmentTabs.map((tab) => {
               const active = garment === tab.id;
               return (
                 <button
@@ -177,7 +190,7 @@ export function MeasurementGuideSection() {
                   aria-selected={active}
                   onClick={() => {
                     setGarment(tab.id);
-                    setFormError(null);
+                    setFormError(false);
                     setPreparedUrl(null);
                   }}
                   className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-xl transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94F7C] ${
@@ -195,7 +208,7 @@ export function MeasurementGuideSection() {
           <div
             className="inline-flex items-center gap-1 p-1 bg-[#FFFFFF] border border-[#E8C6D3] rounded-xl self-start"
             role="tablist"
-            aria-label="Measurement view mode"
+            aria-label={t.measurements.modeTabAria}
           >
             <button
               type="button"
@@ -208,7 +221,7 @@ export function MeasurementGuideSection() {
                   : 'text-[#7D5366] hover:text-[#C94F7C]'
               }`}
             >
-              Standard Size Chart
+              {t.measurements.modeStandard}
             </button>
             <button
               type="button"
@@ -221,7 +234,7 @@ export function MeasurementGuideSection() {
                   : 'text-[#7D5366] hover:text-[#C94F7C]'
               }`}
             >
-              Custom Measurement Sheet
+              {t.measurements.modeCustom}
             </button>
           </div>
         </div>
@@ -231,8 +244,8 @@ export function MeasurementGuideSection() {
           {/* Left: Numbered Visual Measuring Diagram & Steps */}
           <aside className="lg:col-span-4 bg-[#FFFFFF] border border-[#E8C6D3] rounded-xl p-6">
             <div className="flex items-center gap-2 text-xs tracking-[0.06em] text-[#8B652B] font-medium mb-4">
-              <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
-              How to Measure · {garmentDisplayName}
+              <Ruler className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              {t.measurements.howToMeasurePrefix} {garmentDisplayName}
             </div>
 
             <div className="py-3 bg-[#FFF5F8] border border-dashed border-[#D8B477]/50 rounded-xl mb-5">
@@ -240,21 +253,24 @@ export function MeasurementGuideSection() {
             </div>
 
             <ol className="space-y-3 text-sm">
-              {steps.map((step) => (
-                <li key={step.num} className="flex items-start gap-3">
-                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#B53F6A] text-white text-[11px] font-semibold shrink-0 mt-0.5 tabular-nums">
-                    {step.num}
-                  </span>
-                  <div>
-                    <p className="font-medium text-[#4A2334] leading-snug">
-                      {step.label}
-                    </p>
-                    <p className="text-xs text-[#7D5366] leading-relaxed mt-0.5">
-                      {step.tip}
-                    </p>
-                  </div>
-                </li>
-              ))}
+              {steps.map((step) => {
+                const loc = language === 'te' ? MEASURE_STEPS_TE[garment][step.num] : null;
+                return (
+                  <li key={step.num} className="flex items-start gap-3">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#B53F6A] text-white text-[11px] font-semibold shrink-0 mt-0.5 tabular-nums">
+                      {step.num}
+                    </span>
+                    <div>
+                      <p className="font-medium text-[#4A2334] leading-snug">
+                        {loc?.label ?? step.label}
+                      </p>
+                      <p className="text-xs text-[#7D5366] leading-relaxed mt-0.5">
+                        {loc?.tip ?? step.tip}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </aside>
 
@@ -264,10 +280,11 @@ export function MeasurementGuideSection() {
               <div className="bg-[#FFFFFF] border border-[#E8C6D3] rounded-xl p-5 sm:p-7 animate-soft-fade">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
                   <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#C94F7C]">
-                    {sizeTable.caption}
+                    {language === 'te' ? SIZE_TABLE_CAPTIONS_TE[garment] : sizeTable.caption}
                   </h3>
                   <span className="text-xs text-[#7D5366]">
-                    Values shown in {unit === 'in' ? 'inches' : 'centimetres'}
+                    {t.measurements.valuesShownPrefix}{' '}
+                    {unit === 'in' ? t.measurements.unitWordIn : t.measurements.unitWordCm}
                   </span>
                 </div>
 
@@ -281,7 +298,7 @@ export function MeasurementGuideSection() {
                             scope="col"
                             className="py-3 pr-4 text-xs font-semibold tracking-[0.03em] text-[#C94F7C] whitespace-nowrap"
                           >
-                            {col.label}
+                            {language === 'te' ? (SIZE_TABLE_COLUMNS_TE[col.key] ?? col.label) : col.label}
                           </th>
                         ))}
                       </tr>
@@ -292,18 +309,25 @@ export function MeasurementGuideSection() {
                           key={String(row.size)}
                           className="hover:bg-[#FFF5F8] transition-colors"
                         >
-                          {sizeTable.columns.map((col, idx) => (
-                            <td
-                              key={col.key}
-                              className={`py-3 pr-4 tabular-nums whitespace-nowrap ${
-                                idx === 0
-                                  ? 'font-semibold text-[#C94F7C]'
-                                  : 'text-[#633A4C]'
-                              }`}
-                            >
-                              {formatDimension(row[col.key], unit)}
-                            </td>
-                          ))}
+                          {sizeTable.columns.map((col, idx) => {
+                            const rawVal = row[col.key];
+                            const cellVal =
+                              idx === 0 && language === 'te' && typeof rawVal === 'string'
+                                ? (AGE_RANGE_TE[rawVal] ?? rawVal)
+                                : formatDimension(rawVal, unit);
+                            return (
+                              <td
+                                key={col.key}
+                                className={`py-3 pr-4 tabular-nums whitespace-nowrap ${
+                                  idx === 0
+                                    ? 'font-semibold text-[#C94F7C]'
+                                    : 'text-[#633A4C]'
+                                }`}
+                              >
+                                {cellVal}
+                              </td>
+                            );
+                          })}
                         </tr>
                       ))}
                     </tbody>
@@ -312,17 +336,14 @@ export function MeasurementGuideSection() {
 
                 <div className="mt-6 pt-5 border-t border-dashed border-[#D8B477]/45 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <p className="text-xs text-[#7D5366] leading-relaxed max-w-lg">
-                    Note: Standard sizes are general reference ranges only and vary by
-                    brand and fabric. For the most comfortable custom fit, Sridevi
-                    recommends submitting custom measurements or sharing a well-fitting
-                    sample garment.
+                    {t.measurements.standardNote}
                   </p>
                   <button
                     type="button"
                     onClick={() => setMode('custom')}
                     className="px-5 py-2.5 text-xs sm:text-sm font-medium bg-[#B53F6A] text-white hover:bg-[#9D325A] rounded-xl transition-colors whitespace-nowrap shrink-0"
                   >
-                    Enter Custom Measurements
+                    {t.measurements.enterCustomBtn}
                   </button>
                 </div>
               </div>
@@ -335,14 +356,14 @@ export function MeasurementGuideSection() {
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
                   <div>
                     <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#C94F7C]">
-                      Custom {garmentDisplayName} Measurements
+                      {t.measurements.customHeading(garmentDisplayName)}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#7D5366] mt-1">
-                      Enter the measurements you have in{' '}
+                      {t.measurements.customIntroPrefix}{' '}
                       <span className="font-medium text-[#4A2334]">
-                        {unit === 'in' ? 'inches' : 'centimetres'}
+                        {unit === 'in' ? t.measurements.unitWordIn : t.measurements.unitWordCm}
                       </span>{' '}
-                      — blank fields are fine if you want to confirm them with Sridevi.
+                      {t.measurements.customIntroSuffix}
                     </p>
                   </div>
                   <button
@@ -351,7 +372,7 @@ export function MeasurementGuideSection() {
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7D5366] hover:text-[#C94F7C] py-1"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    Clear
+                    {t.measurements.clearBtn}
                   </button>
                 </div>
 
@@ -362,14 +383,14 @@ export function MeasurementGuideSection() {
                       htmlFor="measure-name"
                       className="block text-xs font-medium text-[#4A2334] mb-1.5"
                     >
-                      Customer Name
+                      {t.measurements.customerNameLabel}
                     </label>
                     <input
                       id="measure-name"
                       type="text"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Your name"
+                      placeholder={t.measurements.customerNamePlaceholder}
                       className="w-full px-3 py-2 text-sm bg-[#FFF5F8] border border-[#D9CBBA] rounded-xl focus:outline-none focus:border-[#B53F6A]"
                     />
                   </div>
@@ -378,7 +399,7 @@ export function MeasurementGuideSection() {
                       htmlFor="measure-source"
                       className="block text-xs font-medium text-[#4A2334] mb-1.5"
                     >
-                      Measured From
+                      {t.measurements.measuredFromLabel}
                     </label>
                     <select
                       id="measure-source"
@@ -390,8 +411,8 @@ export function MeasurementGuideSection() {
                       }
                       className="w-full px-3 py-2 text-sm bg-[#FFF5F8] border border-[#D9CBBA] rounded-xl focus:outline-none focus:border-[#B53F6A]"
                     >
-                      <option value="Body measurements">Body measurements</option>
-                      <option value="Sample garment laid flat">Sample garment laid flat</option>
+                      <option value="Body measurements">{t.measurements.sourceBody}</option>
+                      <option value="Sample garment laid flat">{t.measurements.sourceGarment}</option>
                     </select>
                   </div>
                   <div>
@@ -399,7 +420,7 @@ export function MeasurementGuideSection() {
                       htmlFor="fit-pref"
                       className="block text-xs font-medium text-[#4A2334] mb-1.5"
                     >
-                      Fit Preference
+                      {t.measurements.fitPreferenceLabel}
                     </label>
                     <select
                       id="fit-pref"
@@ -411,43 +432,50 @@ export function MeasurementGuideSection() {
                       }
                       className="w-full px-3 py-2 text-sm bg-[#FFF5F8] border border-[#D9CBBA] rounded-xl focus:outline-none focus:border-[#B53F6A]"
                     >
-                      <option value="Snug">Snug</option>
-                      <option value="Comfortable">Comfortable</option>
-                      <option value="Slightly Loose">Slightly Loose</option>
+                      <option value="Snug">{t.measurements.fitSnug}</option>
+                      <option value="Comfortable">{t.measurements.fitComfortable}</option>
+                      <option value="Slightly Loose">{t.measurements.fitSlightlyLoose}</option>
                     </select>
                   </div>
                 </div>
 
                 {/* Dynamic Garment Measurement Fields */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {fields.map((field) => (
-                    <div key={field.key}>
-                      <label
-                        htmlFor={`field-${garment}-${field.key}`}
-                        className="block text-xs font-medium text-[#4A2334] mb-1"
-                      >
-                        {field.label}
-                      </label>
-                      <div className="relative">
-                        <input
-                          id={`field-${garment}-${field.key}`}
-                          type="text"
-                          inputMode="decimal"
-                          value={values[field.key] ?? ''}
-                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={unit === 'in' ? field.placeholderIn : 'Enter cm'}
-                          className="w-full pl-3 pr-10 py-2 text-sm bg-[#FFF5F8] text-[#4A2334] border border-[#D9CBBA] rounded-xl tabular-nums focus:outline-none focus:border-[#B53F6A]"
-                        />
-                        <span
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#8E6377] pointer-events-none"
-                          aria-hidden="true"
+                  {fields.map((field) => {
+                    const loc = language === 'te' ? CUSTOM_MEASURE_FIELDS_TE[garment][field.key] : null;
+                    return (
+                      <div key={field.key}>
+                        <label
+                          htmlFor={`field-${garment}-${field.key}`}
+                          className="block text-xs font-medium text-[#4A2334] mb-1"
                         >
-                          {unit}
-                        </span>
+                          {loc?.label ?? field.label}
+                        </label>
+                        <div className="relative">
+                          <input
+                            id={`field-${garment}-${field.key}`}
+                            type="text"
+                            inputMode="decimal"
+                            value={values[field.key] ?? ''}
+                            onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                            placeholder={
+                              unit === 'in'
+                                ? (loc?.placeholderIn ?? field.placeholderIn)
+                                : t.measurements.enterCmPlaceholder
+                            }
+                            className="w-full pl-3 pr-10 py-2 text-sm bg-[#FFF5F8] text-[#4A2334] border border-[#D9CBBA] rounded-xl tabular-nums focus:outline-none focus:border-[#B53F6A]"
+                          />
+                          <span
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#8E6377] pointer-events-none"
+                            aria-hidden="true"
+                          >
+                            {unit}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#7D5366] mt-1">{loc?.note ?? field.note}</p>
                       </div>
-                      <p className="text-[11px] text-[#7D5366] mt-1">{field.note}</p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="mt-5">
@@ -455,21 +483,21 @@ export function MeasurementGuideSection() {
                     htmlFor="measure-notes"
                     className="block text-xs font-medium text-[#4A2334] mb-1"
                   >
-                    Extra Notes
+                    {t.measurements.extraNotesLabel}
                   </label>
                   <textarea
                     id="measure-notes"
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Example: Prefer extra seam margin, padded cups, side zip, or bringing fabric tomorrow."
+                    placeholder={t.measurements.extraNotesPlaceholder}
                     className="w-full px-3 py-2 text-sm bg-[#FFF5F8] border border-[#D9CBBA] rounded-xl focus:outline-none focus:border-[#B53F6A]"
                   />
                 </div>
 
                 {formError && (
                   <p role="alert" className="mt-3 text-xs text-[#8C1D2C]">
-                    {formError}
+                    {t.measurements.errorAtLeastOne}
                   </p>
                 )}
 
@@ -479,11 +507,10 @@ export function MeasurementGuideSection() {
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium bg-[#B53F6A] text-white hover:bg-[#9D325A] rounded-xl transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Send Measurements on WhatsApp
+                    {t.measurements.submitBtn}
                   </button>
                   <p className="text-[11px] text-[#7D5366] leading-relaxed">
-                    Opens WhatsApp directly with your measurements — nothing is stored on
-                    this website.
+                    {t.measurements.privacyNote}
                   </p>
                 </div>
 
@@ -494,7 +521,7 @@ export function MeasurementGuideSection() {
                   >
                     <span className="inline-flex items-center gap-2 text-xs text-[#C94F7C] font-medium">
                       <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      Measurement sheet prepared for WhatsApp.
+                      {t.measurements.preparedStatus}
                     </span>
                     <a
                       href={preparedUrl}
@@ -502,7 +529,7 @@ export function MeasurementGuideSection() {
                       rel="noopener noreferrer"
                       className="text-xs font-medium text-[#C94F7C] underline underline-offset-4"
                     >
-                      Open in WhatsApp
+                      {t.measurements.openWhatsApp}
                     </a>
                   </div>
                 )}
@@ -512,22 +539,16 @@ export function MeasurementGuideSection() {
             {/* Helpful Measuring Tips Strip */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-[#633A4C]">
               <div className="p-4 bg-[#F4ECE4]/80 border border-[#E8C6D3] rounded-xl">
-                <p className="font-semibold text-[#C94F7C] mb-1">1. Keep Tape Level</p>
-                <p className="leading-relaxed">
-                  Use a soft cloth tape held flat and parallel to the floor without pulling tight.
-                </p>
+                <p className="font-semibold text-[#C94F7C] mb-1">{t.measurements.tip1Title}</p>
+                <p className="leading-relaxed">{t.measurements.tip1Body}</p>
               </div>
               <div className="p-4 bg-[#F4ECE4]/80 border border-[#E8C6D3] rounded-xl">
-                <p className="font-semibold text-[#C94F7C] mb-1">2. Measure Your Favourite Fit</p>
-                <p className="leading-relaxed">
-                  You can also lay a comfortable stitched blouse or dress flat to take widths and lengths.
-                </p>
+                <p className="font-semibold text-[#C94F7C] mb-1">{t.measurements.tip2Title}</p>
+                <p className="leading-relaxed">{t.measurements.tip2Body}</p>
               </div>
               <div className="p-4 bg-[#F4ECE4]/80 border border-[#E8C6D3] rounded-xl">
-                <p className="font-semibold text-[#C94F7C] mb-1">3. Unsure? Ask Sridevi</p>
-                <p className="leading-relaxed">
-                  Leave uncertain boxes blank or bring a sample garment during measurement discussion.
-                </p>
+                <p className="font-semibold text-[#C94F7C] mb-1">{t.measurements.tip3Title}</p>
+                <p className="leading-relaxed">{t.measurements.tip3Body}</p>
               </div>
             </div>
           </div>

@@ -9,6 +9,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { STUDIO_INFO, buildWhatsAppUrl } from '../data/studioData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export type GarmentTypeOption = 'Blouse' | "Ladies' Dress" | "Girls' Frock";
 type ContactMethod = 'WhatsApp' | 'Phone Call';
@@ -34,9 +35,9 @@ interface FormValues {
 }
 
 interface FormErrors {
-  name?: string;
-  mobile?: string;
-  requirements?: string;
+  name?: boolean;
+  mobile?: boolean;
+  requirements?: boolean;
 }
 
 function getTodayIsoDate(): string {
@@ -48,6 +49,7 @@ function getTodayIsoDate(): string {
 }
 
 export function ContactSection({ preselected }: ContactSectionProps) {
+  const { language, t } = useLanguage();
   const [values, setValues] = useState<FormValues>({
     name: '',
     mobile: '',
@@ -61,6 +63,16 @@ export function ContactSection({ preselected }: ContactSectionProps) {
   const [readyWhatsAppUrl, setReadyWhatsAppUrl] = useState<string | null>(null);
   const [showMessagePreview, setShowMessagePreview] = useState(false);
 
+  const getGarmentLabel = (g: GarmentTypeOption) =>
+    g === 'Blouse'
+      ? t.contact.garmentBlouse
+      : g === "Ladies' Dress"
+        ? t.contact.garmentDress
+        : t.contact.garmentFrock;
+
+  const getContactMethodLabel = (m: ContactMethod) =>
+    m === 'WhatsApp' ? t.contact.methodWhatsApp : t.contact.methodPhone;
+
   // Sync incoming selection from Design Your Blouse or Style Inspiration Gallery
   useEffect(() => {
     if (!preselected) return;
@@ -72,40 +84,28 @@ export function ContactSection({ preselected }: ContactSectionProps) {
     setReadyWhatsAppUrl(null);
   }, [preselected]);
 
-  const buildFormattedMessage = (current: FormValues): string => {
-    const lines = [
-      'Hello Sridevi Garu, I would like to enquire about custom tailoring services.',
-      '',
-      `Customer Name: ${current.name.trim() || '(Not entered yet)'}`,
-      `Mobile Number: ${current.mobile.trim() || '(Not entered yet)'}`,
-      `Garment Type: ${current.garmentType}`,
-    ];
-    if (current.selectedDesign.trim()) {
-      lines.push(`Selected Design: ${current.selectedDesign.trim()}`);
-    }
-    if (current.preferredDate) {
-      lines.push(`Preferred Delivery Date (to confirm): ${current.preferredDate}`);
-    }
-    lines.push(`Preferred Contact Method: ${current.preferredContact}`);
-    if (current.requirements.trim()) {
-      lines.push(`Additional Requirements: ${current.requirements.trim()}`);
-    }
-    lines.push('', 'Please let me know availability and how we can discuss measurements.');
-    return lines.join('\n');
-  };
+  const buildFormattedMessage = (current: FormValues): string =>
+    t.contact.whatsappMessage({
+      name: current.name.trim(),
+      mobile: current.mobile.trim(),
+      garment: getGarmentLabel(current.garmentType),
+      selectedDesign: current.selectedDesign.trim(),
+      preferredDate: current.preferredDate,
+      preferredContact: getContactMethodLabel(current.preferredContact),
+      requirements: current.requirements.trim(),
+    });
 
   const validate = (current: FormValues): FormErrors => {
     const next: FormErrors = {};
     if (current.name.trim().length < 2) {
-      next.name = 'Please enter your name.';
+      next.name = true;
     }
     const digitsOnly = current.mobile.replace(/\D/g, '');
     if (digitsOnly.length < 10 || digitsOnly.length > 12) {
-      next.mobile = 'Please enter a valid 10-digit mobile number.';
+      next.mobile = true;
     }
     if (current.requirements.trim().length < 3 && !current.selectedDesign.trim()) {
-      next.requirements =
-        'Please select a design above or share a brief note about your stitching need.';
+      next.requirements = true;
     }
     return next;
   };
@@ -142,14 +142,13 @@ export function ContactSection({ preselected }: ContactSectionProps) {
           {/* Contact Details Column */}
           <div className="lg:col-span-5">
             <p className="text-[13px] tracking-[0.06em] text-[#8B652B] font-medium mb-3">
-              Contact &amp; Enquiry
+              {t.contact.eyebrow}
             </p>
             <h2 className="font-display text-4xl md:text-[2.85rem] leading-[1.1] font-semibold text-[#C94F7C] text-balance">
-              Visit or Message Sridevi
+              {t.contact.heading}
             </h2>
             <p className="text-base text-[#633A4C] leading-relaxed mt-4 max-w-md">
-              Call directly, message on WhatsApp, or prepare your custom stitching
-              enquiry using the form beside this section.
+              {t.contact.description}
             </p>
 
             <div className="stitch-rule w-20 my-8" aria-hidden="true" />
@@ -157,16 +156,16 @@ export function ContactSection({ preselected }: ContactSectionProps) {
             <dl className="space-y-6 text-sm sm:text-base">
               <div>
                 <dt className="text-xs tracking-[0.06em] text-[#8B652B] font-medium mb-1">
-                  Owner
+                  {t.contact.ownerLabel}
                 </dt>
                 <dd className="font-display text-2xl font-semibold text-[#4A2334]">
-                  {STUDIO_INFO.owner}
+                  {language === 'te' ? 'శ్రీదేవి' : STUDIO_INFO.owner}
                 </dd>
               </div>
 
               <div>
                 <dt className="text-xs tracking-[0.06em] text-[#8B652B] font-medium mb-1">
-                  Phone / WhatsApp
+                  {t.contact.phoneLabel}
                 </dt>
                 <dd>
                   <a
@@ -180,7 +179,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
 
               <div>
                 <dt className="text-xs tracking-[0.06em] text-[#8B652B] font-medium mb-1.5">
-                  Studio Address
+                  {t.contact.addressLabel}
                 </dt>
                 <dd className="text-[#633A4C] leading-relaxed flex items-start gap-2.5">
                   <MapPin
@@ -188,7 +187,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     aria-hidden="true"
                   />
                   <address className="not-italic">
-                    {STUDIO_INFO.addressLines.map((line) => (
+                    {t.contact.addressLines.map((line) => (
                       <span key={line} className="block">
                         {line}
                       </span>
@@ -200,20 +199,20 @@ export function ContactSection({ preselected }: ContactSectionProps) {
 
             <div className="mt-9 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3">
               <a
-                href={buildWhatsAppUrl()}
+                href={buildWhatsAppUrl(t.whatsapp.defaultMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium bg-[#B53F6A] text-white hover:bg-[#9D325A] transition-colors rounded-xl whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94F7C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF5F8]"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                Enquire on WhatsApp
+                {t.contact.enquireWhatsApp}
               </a>
               <a
                 href={STUDIO_INFO.phoneHref}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-[#C94F7C] border border-[#B53F6A]/35 hover:border-[#B53F6A] hover:bg-[#FCE8EF] transition-colors rounded-xl whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94F7C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF5F8]"
               >
                 <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                Call {STUDIO_INFO.phoneDisplay}
+                {t.contact.callPrefix} {STUDIO_INFO.phoneDisplay}
               </a>
             </div>
 
@@ -223,7 +222,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
               rel="noopener noreferrer"
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#C94F7C] hover:text-[#B03E68] underline underline-offset-4 decoration-[#D8B477]"
             >
-              View Location on Google Maps
+              {t.contact.viewOnMaps}
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
@@ -231,18 +230,17 @@ export function ContactSection({ preselected }: ContactSectionProps) {
           {/* Create Your Stitching Enquiry Form */}
           <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E8C6D3] rounded-xl p-6 sm:p-9">
             <h3 className="font-display text-3xl font-semibold text-[#C94F7C]">
-              Create Your Stitching Enquiry
+              {t.contact.formTitle}
             </h3>
             <p className="text-sm text-[#7D5366] mt-1.5">
-              Choose your garment, review the selected design, and generate a ready-to-send
-              WhatsApp message for Sridevi.
+              {t.contact.formSubtitle}
             </p>
 
             {preselected && (
               <div className="mt-4 p-3 bg-[#FCE8EF] border border-[#E8A0B5] rounded-xl text-xs text-[#633A4C] animate-soft-fade">
-                Added from website selection:{' '}
+                {t.contact.addedFromSelection}{' '}
                 <span className="font-medium text-[#C94F7C]">
-                  {preselected.garmentType} · {preselected.selectedDesign}
+                  {getGarmentLabel(preselected.garmentType)} · {preselected.selectedDesign}
                 </span>
               </div>
             )}
@@ -254,7 +252,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     htmlFor="customer-name"
                     className="block text-sm font-medium text-[#4A2334] mb-1.5"
                   >
-                    Customer Name <span className="text-[#C94F7C]" aria-hidden="true">*</span>
+                    {t.contact.nameLabel} <span className="text-[#C94F7C]" aria-hidden="true">*</span>
                   </label>
                   <input
                     id="customer-name"
@@ -268,14 +266,14 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     }}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'error-name' : undefined}
-                    placeholder="Your full name"
+                    placeholder={t.contact.namePlaceholder}
                     className={`w-full px-3.5 py-2.5 text-sm bg-[#FFF5F8] text-[#4A2334] placeholder:text-[#8E6377] border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#C94F7C]/40 transition-colors ${
                       errors.name ? 'border-[#8C1D2C]' : 'border-[#D9CBBA] focus:border-[#B53F6A]'
                     }`}
                   />
                   {errors.name && (
                     <p id="error-name" role="alert" className="mt-1.5 text-xs text-[#8C1D2C]">
-                      {errors.name}
+                      {t.contact.errName}
                     </p>
                   )}
                 </div>
@@ -285,7 +283,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     htmlFor="mobile-number"
                     className="block text-sm font-medium text-[#4A2334] mb-1.5"
                   >
-                    Mobile Number <span className="text-[#C94F7C]" aria-hidden="true">*</span>
+                    {t.contact.mobileLabel} <span className="text-[#C94F7C]" aria-hidden="true">*</span>
                   </label>
                   <input
                     id="mobile-number"
@@ -300,14 +298,14 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     }}
                     aria-invalid={Boolean(errors.mobile)}
                     aria-describedby={errors.mobile ? 'error-mobile' : undefined}
-                    placeholder="10-digit mobile number"
+                    placeholder={t.contact.mobilePlaceholder}
                     className={`w-full px-3.5 py-2.5 text-sm bg-[#FFF5F8] text-[#4A2334] placeholder:text-[#8E6377] border rounded-xl tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C94F7C]/40 transition-colors ${
                       errors.mobile ? 'border-[#8C1D2C]' : 'border-[#D9CBBA] focus:border-[#B53F6A]'
                     }`}
                   />
                   {errors.mobile && (
                     <p id="error-mobile" role="alert" className="mt-1.5 text-xs text-[#8C1D2C]">
-                      {errors.mobile}
+                      {t.contact.errMobile}
                     </p>
                   )}
                 </div>
@@ -319,7 +317,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     htmlFor="garment-type"
                     className="block text-sm font-medium text-[#4A2334] mb-1.5"
                   >
-                    Garment Type
+                    {t.contact.garmentTypeLabel}
                   </label>
                   <select
                     id="garment-type"
@@ -333,9 +331,9 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     }
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FFF5F8] text-[#4A2334] border border-[#D9CBBA] rounded-xl focus:outline-none focus:border-[#B53F6A] focus:ring-2 focus:ring-[#C94F7C]/40 transition-colors"
                   >
-                    <option value="Blouse">Blouse</option>
-                    <option value="Ladies' Dress">Ladies&rsquo; Dress</option>
-                    <option value="Girls' Frock">Girls&rsquo; Frock</option>
+                    <option value="Blouse">{t.contact.garmentBlouse}</option>
+                    <option value="Ladies' Dress">{t.contact.garmentDress}</option>
+                    <option value="Girls' Frock">{t.contact.garmentFrock}</option>
                   </select>
                 </div>
 
@@ -344,7 +342,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     htmlFor="preferred-date"
                     className="block text-sm font-medium text-[#4A2334] mb-1.5"
                   >
-                    Preferred Delivery Date
+                    {t.contact.preferredDateLabel}
                   </label>
                   <input
                     id="preferred-date"
@@ -361,7 +359,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FFF5F8] text-[#4A2334] border border-[#D9CBBA] rounded-xl tabular-nums focus:outline-none focus:border-[#B53F6A] focus:ring-2 focus:ring-[#C94F7C]/40 transition-colors"
                   />
                   <p className="mt-1 text-[11px] text-[#7D5366]">
-                    Optional preference — availability is confirmed on WhatsApp.
+                    {t.contact.preferredDateHint}
                   </p>
                 </div>
               </div>
@@ -371,7 +369,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                   htmlFor="selected-design"
                   className="block text-sm font-medium text-[#4A2334] mb-1.5"
                 >
-                  Selected Design
+                  {t.contact.selectedDesignLabel}
                 </label>
                 <input
                   id="selected-design"
@@ -386,14 +384,14 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     if (errors.requirements)
                       setErrors((prev) => ({ ...prev, requirements: undefined }));
                   }}
-                  placeholder="Pick from Design Your Blouse or Gallery, or type here"
+                  placeholder={t.contact.selectedDesignPlaceholder}
                   className="w-full px-3.5 py-2.5 text-sm bg-[#FFF5F8] text-[#4A2334] placeholder:text-[#8E6377] border border-[#D9CBBA] rounded-xl focus:outline-none focus:border-[#B53F6A] focus:ring-2 focus:ring-[#C94F7C]/40 transition-colors"
                 />
               </div>
 
               <fieldset>
                 <legend className="block text-sm font-medium text-[#4A2334] mb-1.5">
-                  Preferred Contact Method
+                  {t.contact.preferredContactLabel}
                 </legend>
                 <div className="grid grid-cols-2 gap-2.5 max-w-sm">
                   {(['WhatsApp', 'Phone Call'] as ContactMethod[]).map((method) => {
@@ -417,7 +415,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                           }
                           className="sr-only"
                         />
-                        {method}
+                        {getContactMethodLabel(method)}
                       </label>
                     );
                   })}
@@ -429,7 +427,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                   htmlFor="design-requirements"
                   className="block text-sm font-medium text-[#4A2334] mb-1.5"
                 >
-                  Additional Requirements
+                  {t.contact.requirementsLabel}
                 </label>
                 <textarea
                   id="design-requirements"
@@ -443,7 +441,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                   }}
                   aria-invalid={Boolean(errors.requirements)}
                   aria-describedby={errors.requirements ? 'error-requirements' : undefined}
-                  placeholder="Fabric type, lining preference, piping colour, sleeve notes, or any questions."
+                  placeholder={t.contact.requirementsPlaceholder}
                   className={`w-full px-3.5 py-2.5 text-sm bg-[#FFF5F8] text-[#4A2334] placeholder:text-[#8E6377] border rounded-xl resize-y focus:outline-none focus:ring-2 focus:ring-[#C94F7C]/40 transition-colors ${
                     errors.requirements
                       ? 'border-[#8C1D2C]'
@@ -452,7 +450,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                 />
                 {errors.requirements && (
                   <p id="error-requirements" role="alert" className="mt-1.5 text-xs text-[#8C1D2C]">
-                    {errors.requirements}
+                    {t.contact.errRequirements}
                   </p>
                 )}
               </div>
@@ -469,7 +467,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                   ) : (
                     <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
-                  {showMessagePreview ? 'Hide message preview' : 'Preview generated WhatsApp message'}
+                  {showMessagePreview ? t.contact.previewToggleHide : t.contact.previewToggleShow}
                 </button>
                 {showMessagePreview && (
                   <pre className="mt-2.5 p-3.5 bg-[#FFF5F8] border border-dashed border-[#D8B477]/60 rounded-xl text-xs text-[#633A4C] whitespace-pre-wrap font-sans leading-relaxed animate-soft-fade">
@@ -483,12 +481,11 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium bg-[#B53F6A] text-white hover:bg-[#9D325A] transition-colors rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94F7C] focus-visible:ring-offset-2"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                Generate &amp; Open WhatsApp Enquiry
+                {t.contact.submitBtn}
               </button>
 
               <p className="text-xs text-[#7D5366] leading-relaxed">
-                This form opens WhatsApp directly with your details pre-filled. Enquiries are
-                not saved to a website database or sent by email.
+                {t.contact.formDisclaimer}
               </p>
 
               {readyWhatsAppUrl && (
@@ -503,10 +500,10 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     />
                     <div className="text-sm text-[#4A2334]">
                       <p className="font-medium text-[#C94F7C]">
-                        Your WhatsApp enquiry is ready.
+                        {t.contact.readyTitle}
                       </p>
                       <p className="text-xs text-[#633A4C] mt-0.5">
-                        If WhatsApp did not open automatically, tap the button below.
+                        {t.contact.readySubtitle}
                       </p>
                     </div>
                   </div>
@@ -517,7 +514,7 @@ export function ContactSection({ preselected }: ContactSectionProps) {
                     className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#B53F6A] text-white hover:bg-[#9D325A] rounded-xl transition-colors"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    Open in WhatsApp
+                    {t.contact.openWhatsApp}
                   </a>
                 </div>
               )}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Scissors } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface BoutiqueImageProps {
   src: string;
@@ -18,6 +19,7 @@ export function BoutiqueImage({
   loading = 'lazy',
   fallbackTitle,
 }: BoutiqueImageProps) {
+  const { t } = useLanguage();
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
@@ -31,7 +33,7 @@ export function BoutiqueImage({
         <p className="font-display text-lg text-[#C94F7C]">
           {fallbackTitle ?? 'Sridevi Classy & Stylish Boutique'}
         </p>
-        <p className="text-xs text-[#7D5366] mt-1">Image preview unavailable</p>
+        <p className="text-xs text-[#7D5366] mt-1">{t.imageUnavailable}</p>
       </div>
     );
   }

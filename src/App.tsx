@@ -9,7 +9,6 @@ import {
 } from './components/BlouseDesignerSection';
 import { TrendingBlousesSection } from './components/TrendingBlousesSection';
 import { GallerySection } from './components/GallerySection';
-import { CreationsSection } from './components/CreationsSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { MeasurementGuideSection } from './components/MeasurementGuideSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
@@ -21,8 +20,10 @@ import {
 import { Footer } from './components/Footer';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { PeacockCursor } from './components/PeacockCursor';
+import { useLanguage } from './i18n/LanguageContext';
 
 export default function App() {
+  const { t } = useLanguage();
   const [preselectedEnquiry, setPreselectedEnquiry] =
     useState<PreselectedEnquiry | null>(null);
   const [externalPreset, setExternalPreset] =
@@ -61,7 +62,7 @@ export default function App() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#C94F7C] focus:text-white focus:rounded-full focus:text-sm"
       >
-        Skip to main content
+        {t.skipToMain}
       </a>
       <Navbar />
       <main id="main-content" className="flex-1">
@@ -76,7 +77,6 @@ export default function App() {
         <AboutSection />
         <ServicesSection />
         <GallerySection onSelectStyle={sendToEnquiryForm} />
-        <CreationsSection />
         <HowItWorksSection />
         <MeasurementGuideSection />
         <WhyChooseSection />

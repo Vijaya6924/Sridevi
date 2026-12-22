@@ -24,6 +24,8 @@ import {
   buildBoutiqueMannequinGroup,
   buildCompleteBlouseGroup,
 } from '../blouse3d/blouseGeometry';
+import { useLanguage } from '../i18n/LanguageContext';
+import { COLORS_TE, FABRICS_TE } from '../i18n/catalogTranslations';
 
 export interface BlouseScene3DHandle {
   setCameraPreset: (preset: CameraPreset) => void;
@@ -88,6 +90,7 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
     },
     ref
   ) {
+    const { language, t } = useLanguage();
     const mountRef = useRef<HTMLDivElement>(null);
     const [webglSupported, setWebglSupported] = useState(true);
     const [contextLost, setContextLost] = useState(false);
@@ -578,6 +581,14 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
 
     if (!webglSupported || contextLost) {
       const fabricMeta = FABRIC_CATALOG.find((f) => f.id === config.fabric);
+      const displayFabric =
+        language === 'te'
+          ? (FABRICS_TE[config.fabric]?.name ?? fabricMeta?.name ?? '')
+          : (fabricMeta?.name ?? '');
+      const displayColor =
+        language === 'te'
+          ? (COLORS_TE[config.colorName] ?? config.colorName)
+          : config.colorName;
       return (
         <div
           className={`w-full ${
@@ -590,12 +601,10 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
             aria-hidden="true"
           />
           <p className="font-display text-2xl font-semibold text-[#C94F7C]">
-            3D Preview Unavailable
+            {t.scene3d.unavailableTitle}
           </p>
           <p className="text-xs text-[#7D5366] mt-2 max-w-xs leading-relaxed">
-            {fabricMeta?.name} in {config.colorName}. Your browser does not currently
-            support WebGL 3D rendering, so please review your chosen summary details below
-            and send them on WhatsApp.
+            {t.scene3d.unavailableDesc(displayFabric, displayColor)}
           </p>
         </div>
       );
@@ -618,10 +627,10 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
           <div className="flex flex-wrap items-center gap-1">
             {(
               [
-                { id: 'front', label: 'Front' },
-                { id: 'back', label: 'Back' },
-                { id: 'left', label: 'Left' },
-                { id: 'right', label: 'Right' },
+                { id: 'front', label: t.scene3d.front },
+                { id: 'back', label: t.scene3d.back },
+                { id: 'left', label: t.scene3d.left },
+                { id: 'right', label: t.scene3d.right },
               ] as { id: CameraPreset; label: string }[]
             ).map((btn) => (
               <button
@@ -639,8 +648,8 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
             <button
               type="button"
               onClick={() => applyZoom(0.84)}
-              aria-label="Zoom in"
-              title="Zoom in"
+              aria-label={t.scene3d.zoomIn}
+              title={t.scene3d.zoomIn}
               className="inline-flex items-center justify-center w-8 h-8 text-[#633A4C] hover:bg-[#FCE8EF] hover:text-[#C94F7C] rounded-xl transition-colors"
             >
               <ZoomIn className="w-4 h-4" />
@@ -648,8 +657,8 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
             <button
               type="button"
               onClick={() => applyZoom(1.18)}
-              aria-label="Zoom out"
-              title="Zoom out"
+              aria-label={t.scene3d.zoomOut}
+              title={t.scene3d.zoomOut}
               className="inline-flex items-center justify-center w-8 h-8 text-[#633A4C] hover:bg-[#FCE8EF] hover:text-[#C94F7C] rounded-xl transition-colors"
             >
               <ZoomOut className="w-4 h-4" />
@@ -658,8 +667,8 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
               type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
-              aria-label={autoRotate ? 'Stop 360 rotation' : 'Auto rotate 360 degrees'}
-              title={autoRotate ? 'Stop 360° rotation' : 'Auto-rotate 360°'}
+              aria-label={autoRotate ? t.scene3d.stopRotate : t.scene3d.autoRotate}
+              title={autoRotate ? t.scene3d.stopRotate : t.scene3d.autoRotate}
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-xl transition-colors whitespace-nowrap ${
                 autoRotate
                   ? 'bg-[#B53F6A] text-white'
@@ -672,8 +681,8 @@ export const BlouseScene3D = forwardRef<BlouseScene3DHandle, BlouseScene3DProps>
             <button
               type="button"
               onClick={() => applyCameraPreset('reset')}
-              aria-label="Reset camera"
-              title="Reset view"
+              aria-label={t.scene3d.resetCamera}
+              title={t.scene3d.resetViewTitle}
               className="inline-flex items-center justify-center w-8 h-8 text-[#633A4C] hover:bg-[#FCE8EF] hover:text-[#C94F7C] rounded-xl transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
